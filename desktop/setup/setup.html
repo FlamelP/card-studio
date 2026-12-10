@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Card Studio</title>
+<style>
+  /* Primo avvio di Card Studio: stesso foglio di Studio (bianco, inchiostro, barra CMYK in alto). */
+  :root {
+    --ink: #111111; --muted: #5c5852; --faint: #767169; --sunken: #f5f4f1; --line: #e6e3dd; --danger: #c4161c;
+    --proc-c: #00a3e0; --proc-m: #e5007e; --proc-y: #ffe100; --proc-k: #111111;
+    --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", "Helvetica Neue", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--ink); font-family: var(--ui); -webkit-user-select: none; user-select: none; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--proc-c) 0 25%, var(--proc-m) 25% 50%, var(--proc-y) 50% 75%, var(--proc-k) 75% 100%); }
+  main { height: 100%; padding: 44px 40px 32px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; font: 650 1.35rem/1.2 var(--ui); letter-spacing: -0.01em; }
+  p { margin: 0; font: 450 0.92rem/1.55 var(--ui); color: var(--muted); max-width: 52ch; }
+  .progress { margin-top: auto; display: grid; gap: 8px; }
+  .track { height: 4px; background: var(--sunken); border-radius: 2px; overflow: hidden; }
+  .bar { height: 100%; width: 0; background: var(--ink); transition: width 0.3s ease-out; }
+  .bar.indeterminate { width: 30%; animation: slide 1.2s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  @media (prefers-reduced-motion: reduce) { .bar.indeterminate { animation: none; width: 100%; opacity: 0.4; } }
+  .status { font: 500 0.84rem/1.4 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+  .status.error { color: var(--danger); }
+  .actions { margin-top: auto; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+  .progress:not([hidden]) + .actions { margin-top: 0; }
+  button { font: 600 0.88rem/1 var(--ui); padding: 10px 16px; border-radius: 5px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button:hover { color: var(--muted); }
+  button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  button.primary:hover { color: #e6e3dd; }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button[hidden], .progress[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <div class="progress" id="progress" hidden>
+    <div class="track"><div class="bar indeterminate" id="bar"></div></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+  <div class="actions">
+    <button id="quit" type="button"></button>
+    <button id="start" class="primary" type="button"></button>
+  </div>
+</main>
+<script>
+  (async () => {
+    const t = await window.setup.texts();
+    const $ = id => document.getElementById(id);
+    $('title').textContent = t.setupTitle; $('text').textContent = t.setupText;
+    $('start').textContent = t.start; $('quit').textContent = t.quit;
+    document.title = t.setupTitle;
+    const status = $('status');
+    window.setup.onProgress(b => { status.classList.remove('error'); status.textContent = t.downloading.replace('{mb}', Math.round(b / 1048576).toLocaleString()); });
+    window.setup.onApplying(() => { status.textContent = t.applying; });
+    $('quit').onclick = () => window.setup.quit();
+    $('start').onclick = async () => {
+      $('start').hidden = true; $('quit').hidden = true; $('progress').hidden = false;
+      status.textContent = t.downloading.replace('{mb}', '0');
+      try { await window.setup.start(); }
+      catch (e) {
+        status.textContent = t.failed; status.classList.add('error');
+        $('start').textContent = t.retry; $('start').hidden = false; $('quit').hidden = false;
+      }
+    };
+    $('start').focus();
+    if (t.autostart) $('start').click(); // solo prove (CARDSTUDIO_AUTOSTART)
+  })();
+</script>
+</body>
+</html>

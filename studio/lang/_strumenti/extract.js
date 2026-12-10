@@ -1,0 +1,16 @@
+const fs=require('fs'); process.chdir(__dirname); const src=fs.readFileSync(process.argv[2],'utf8');
+const slice=(startRe,endStr,from=0)=>{const i=src.search(startRe); if(i<0) throw startRe; const j=src.indexOf(endStr,i); return src.slice(i,j+endStr.length);};
+const grab=(code,name)=>{ const tx=k=>'{{'+k+'}}'; const HIDE=null; return eval(code.replace(/^\s*const \w+ = /,'(')+')'.replace(/;\)$/,')')); };
+const ev=(code)=>{const tx=k=>'{{'+k+'}}'; const HIDE=null; const body=code.replace(/^\s*const \w+ = /,'').replace(/;\s*$/,''); return eval('('+body+')');};
+const i18nStart=src.indexOf('  const I18N = {'); const i18nEnd=src.indexOf('\n  };\n', i18nStart);
+const I18N=eval('('+src.slice(i18nStart+'  const I18N = '.length, i18nEnd+4)+')');
+const texts=ev(slice(/    const texts = \[/,'\n    ];'));
+const exact=ev(slice(/    const exact = \{/,'\n    };'));
+const placeholders=ev(slice(/    const placeholders = \{/,'\n    };'));
+const optionText=ev(slice(/    const optionText = \{/,'\n    };'));
+const frameColors=ev(slice(/  const FRAME_COL = \{/,'};'));
+delete exact['Dungeon Room 1']; for(let n=1;n<=9;n++) delete exact['Dungeon Room '+n];
+const out={strings:I18N.it, cc:{texts:Object.fromEntries(texts.filter(r=>r[1]!==null||r[2]).map(r=>[r[0],[r[1],r[2]||null]])), exact, placeholders, optionText, frameColors}};
+fs.writeFileSync('source-it.json', JSON.stringify(out,null,1));
+const count=o=>JSON.stringify(o).length;
+console.log('strings',Object.keys(I18N.it).length,count(I18N.it),'texts',Object.keys(out.cc.texts).length,count(out.cc.texts),'exact',Object.keys(exact).length,'ph',Object.keys(placeholders).length,'opt',Object.keys(optionText).length);

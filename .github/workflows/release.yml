@@ -1,0 +1,69 @@
+# Release di Card Studio: al push di un tag "vX.Y.Z" (uguale a "version" in desktop/package.json) costruisce gli
+# installer per macOS, Windows e Linux e il pacchetto di aggiornamento di Studio, e li allega a una release in bozza.
+# La bozza si controlla e si pubblica a mano su GitHub: da quel momento le app installate si aggiornano.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: --mac
+          - os: windows-latest
+            target: --win
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pillow (immagini WebP del pacchetto Studio)
+        run: pip install pillow
+
+      - name: Il tag corrisponde alla versione
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if [ "v$V" != "${GITHUB_REF_NAME}" ]; then echo "Tag ${GITHUB_REF_NAME} diverso da version $V in desktop/package.json"; exit 1; fi
+
+      - run: npm ci
+
+      - name: Pacchetto Studio
+        run: node tools/pack-studio.js
+
+      - name: Installer
+        run: npx electron-builder ${{ matrix.target }} --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pacchetto di aggiornamento di Studio
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          tar -czf "studio-pack-$V.tar.gz" -C build/studio-pack .
+          gh release upload "v$V" "studio-pack-$V.tar.gz" --clobber

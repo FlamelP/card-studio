@@ -1,0 +1,117 @@
+{
+  "name": "card-studio",
+  "productName": "Card Studio",
+  "version": "0.1.0",
+  "description": "Card Studio: editor di carte basato su Card Conjurer",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack-studio": "node tools/pack-studio.js",
+    "dist:mac": "node tools/pack-studio.js && electron-builder --mac",
+    "dist:win": "node tools/pack-studio.js && electron-builder --win",
+    "dist:linux": "node tools/pack-studio.js && electron-builder --linux",
+    "dist": "node tools/pack-studio.js && electron-builder --mac --win --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "tar": "^7.5.24"
+  },
+  "author": "FlamelP",
+  "build": {
+    "appId": "app.cardstudio.desktop",
+    "productName": "Card Studio",
+    "copyright": "Card Studio — basato su Card Conjurer di Kyle Burton. Non affiliato a Wizards of the Coast.",
+    "directories": {
+      "output": "dist",
+      "buildResources": "buildres"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "config.json",
+      "setup/**",
+      "package.json",
+      "cardconjurer.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/studio-pack",
+        "to": "studio-pack"
+      }
+    ],
+    "asar": true,
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.graphics-design",
+      "identity": null
+    },
+    "dmg": {
+      "title": "Card Studio"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Graphics"
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "it",
+      "en",
+      "es",
+      "fr",
+      "de",
+      "pt-BR",
+      "pt_BR",
+      "ja",
+      "ko",
+      "ru",
+      "zh-CN",
+      "zh_CN",
+      "zh-TW",
+      "zh_TW"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "FlamelP",
+        "repo": "card-studio",
+        "releaseType": "draft"
+      }
+    ]
+  },
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/FlamelP/card-studio"
+}

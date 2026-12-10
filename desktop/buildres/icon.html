@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* Icona di Card Studio (1024 × 1024): il foglio di stampa di Studio. Carta bianca con cornice d'inchiostro,
+     segni di taglio e la barra CMYK, su un fondo scuro arrotondato come le icone di macOS. */
+  html, body { margin: 0; width: 1024px; height: 1024px; background: transparent; }
+  .tile { position: absolute; left: 100px; top: 100px; width: 824px; height: 824px; border-radius: 185px;
+    background: linear-gradient(160deg, #2a2724 0%, #111 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,0.08); overflow: hidden; }
+  .sheet { position: absolute; left: 50%; top: 50%; width: 418px; height: 584px; transform: translate(-50%, -52%) rotate(-6deg);
+    background: #fff; border-radius: 26px; box-shadow: 0 22px 40px rgba(0,0,0,0.45); }
+  .frame { position: absolute; inset: 30px; border-radius: 16px; background: #111; }
+  .art { position: absolute; left: 22px; right: 22px; top: 80px; height: 210px; border-radius: 6px;
+    background: linear-gradient(170deg, #f5f4f1 0%, #e6e3dd 100%); }
+  .title { position: absolute; left: 22px; right: 22px; top: 26px; height: 38px; border-radius: 19px; background: #f5f4f1; }
+  .type { position: absolute; left: 22px; right: 22px; top: 306px; height: 34px; border-radius: 17px; background: #f5f4f1; }
+  .text { position: absolute; left: 22px; right: 22px; top: 356px; bottom: 26px; border-radius: 6px; background: #f5f4f1; }
+  .cmyk { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; display: flex; }
+  .cmyk span { flex: 1; }
+  .mark { position: absolute; background: #cbc6bd; }
+</style>
+</head>
+<body>
+  <div class="tile">
+    <div class="mark" style="left:120px; top:96px; width:4px; height:58px"></div>
+    <div class="mark" style="left:82px; top:136px; width:58px; height:4px"></div>
+    <div class="mark" style="right:120px; bottom:96px; width:4px; height:58px"></div>
+    <div class="mark" style="right:82px; bottom:136px; width:58px; height:4px"></div>
+    <div class="sheet">
+      <div class="frame">
+        <div class="title"></div><div class="art"></div><div class="type"></div><div class="text"></div>
+      </div>
+    </div>
+    <div class="cmyk"><span style="background:#00a3e0"></span><span style="background:#e5007e"></span><span style="background:#ffe100"></span><span style="background:#f5f4f1"></span></div>
+  </div>
+</body>
+</html>
