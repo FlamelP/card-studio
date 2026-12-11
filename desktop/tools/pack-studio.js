@@ -47,6 +47,10 @@ for (const [rel, src] of kept) {
 // Immagini più leggere (contenuto WebP, nome .png): vedi tools/webp-pack.py.
 const py = process.platform === 'win32' ? 'python' : 'python3';
 execSync(py + ' ' + JSON.stringify(path.join(__dirname, 'webp-pack.py')) + ' ' + JSON.stringify(path.join(OUT, 'files')), { stdio: 'inherit' });
+// Elenco dei file di Card Conjurer a quel commit: l'app sa cosa può chiedere al suo repository (cc.js).
+const CC_FILES = path.resolve(__dirname, '..', 'cc-files.json');
+if (!REPO_MODE) fs.writeFileSync(CC_FILES, JSON.stringify(execSync('git ls-tree -r -z --name-only HEAD', { cwd: ROOT, maxBuffer: 1 << 26 }).toString().split('\0').filter(Boolean)));
+fs.copyFileSync(CC_FILES, path.join(OUT, 'cc-files.json'));
 const list = kept.map(([rel]) => rel).sort();
 const manifest = { version: pkg.version, ccRepo, ccCommit: commit, files: list, built: new Date().toISOString() };
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1));

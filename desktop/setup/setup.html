@@ -20,9 +20,7 @@
   .progress { margin-top: auto; display: grid; gap: 8px; }
   .track { height: 4px; background: var(--sunken); border-radius: 2px; overflow: hidden; }
   .bar { height: 100%; width: 0; background: var(--ink); transition: width 0.3s ease-out; }
-  .bar.indeterminate { width: 30%; animation: slide 1.2s ease-in-out infinite; }
-  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
-  @media (prefers-reduced-motion: reduce) { .bar.indeterminate { animation: none; width: 100%; opacity: 0.4; } }
+  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
   .status { font: 500 0.84rem/1.4 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.2em; }
   .status.error { color: var(--danger); }
   .actions { margin-top: auto; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
@@ -40,7 +38,7 @@
   <h1 id="title"></h1>
   <p id="text"></p>
   <div class="progress" id="progress" hidden>
-    <div class="track"><div class="bar indeterminate" id="bar"></div></div>
+    <div class="track"><div class="bar" id="bar"></div></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </div>
   <div class="actions">
@@ -56,12 +54,17 @@
     $('start').textContent = t.start; $('quit').textContent = t.quit;
     document.title = t.setupTitle;
     const status = $('status');
-    window.setup.onProgress(b => { status.classList.remove('error'); status.textContent = t.downloading.replace('{mb}', Math.round(b / 1048576).toLocaleString()); });
+    window.setup.onProgress(({ done, total }) => {
+      const pc = total ? Math.floor(done / total * 100) : 0;
+      status.classList.remove('error');
+      status.textContent = t.downloading.replace('{p}', pc);
+      $('bar').style.width = pc + '%';
+    });
     window.setup.onApplying(() => { status.textContent = t.applying; });
     $('quit').onclick = () => window.setup.quit();
     $('start').onclick = async () => {
       $('start').hidden = true; $('quit').hidden = true; $('progress').hidden = false;
-      status.textContent = t.downloading.replace('{mb}', '0');
+      status.textContent = t.downloading.replace('{p}', '0');
       try { await window.setup.start(); }
       catch (e) {
         status.textContent = t.failed; status.classList.add('error');

@@ -5517,6 +5517,7 @@ if (!localStorage.getItem('enableNewCollectorStyle')) {
 }
 if (!localStorage.getItem('enableCollectorInfo')) {
 	localStorage.setItem('enableCollectorInfo', 'true');
+	document.querySelector('#enableCollectorInfo').checked = true; // Studio: alla prima apertura la casella restava spenta
 } else {
 	document.querySelector('#enableCollectorInfo').checked = (localStorage.getItem('enableCollectorInfo') == 'true');
 }

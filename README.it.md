@@ -44,9 +44,10 @@ L'app non è firmata (i certificati costano ogni anno), quindi la prima volta il
 
 ### Primo avvio
 
-Al primo avvio Card Studio scarica Card Conjurer (cornici, simboli e caratteri, circa 2 GB) dal suo repository
-pubblico. Succede una volta sola; poi l'app funziona anche senza internet, tranne le funzioni che usano Scryfall
-(importare carte vere, nomi delle carte, elenco delle espansioni).
+Al primo avvio Card Studio scarica l'essenziale di Card Conjurer (circa 20 MB, di solito meno di un minuto) dal suo
+repository pubblico. Ogni cornice arriva la prima volta che la usi e poi resta sul computer. Per lavorare senza
+internet c'è *Aiuto → Scarica tutte le cornici* (circa 2 GB). Le funzioni che usano Scryfall (importare carte vere,
+nomi delle carte, elenco delle espansioni) hanno sempre bisogno della connessione.
 
 ### Aggiornamenti
 

@@ -45,9 +45,10 @@ The app is not code-signed (signing certificates cost money every year), so your
 
 ### First launch
 
-On first launch Card Studio downloads Card Conjurer (frames, symbols and fonts, about 2 GB) from its public
-repository. This happens once; afterwards the app works offline, except for features that use Scryfall
-(importing real cards, card names, set list).
+On first launch Card Studio downloads the essential parts of Card Conjurer (about 20 MB, well under a minute on most
+connections) from its public repository. Each frame is downloaded the first time you use it and then stays on your
+computer. To work offline, use *Help → Download all frames* (about 2 GB). Features that use Scryfall (importing real
+cards, card names, set list) always need a connection.
 
 ### Updates
 

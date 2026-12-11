@@ -1,5 +1,6 @@
 // Card Studio — app desktop (Electron).
-// - Contenuti nella cartella dei dati dell'app (userData/content): Card Conjurer scaricato al primo avvio dal suo
+// - Contenuti nella cartella dei dati dell'app (userData/content): Card Conjurer (cc.js: l'essenziale al primo avvio,
+//   le cornici quando servono) dal suo
 //   repository pubblico (commit fissato nel pacchetto Studio) più lo strato di Studio copiato sopra.
 // - Server locale su una porta fissa (127.0.0.1:47317): l'indirizzo non cambia mai, così le carte salvate
 //   (IndexedDB, localStorage) restano tra un avvio e l'altro.
@@ -12,6 +13,7 @@ const http = require('http');
 const https = require('https');
 const zlib = require('zlib');
 const tar = require('tar');
+const cardConjurer = require('./cc.js');
 
 // Solo per le prove: CARDSTUDIO_DATA=<cartella> usa un'altra cartella dei dati (come un primo avvio).
 if (process.env.CARDSTUDIO_DATA) app.setPath('userData', process.env.CARDSTUDIO_DATA);
@@ -35,16 +37,25 @@ const newer = (a, b) => { const p = v => String(v || '0').split('.').map(Number)
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif',
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon' };
+let cc = null; // Card Conjurer sul disco e, per quello che manca, dal suo repository
 function startServer() {
   return new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => {
+    const handle = (req, res) => {
+      const retried = req.retried;
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       if (p.endsWith('/')) p += 'index.html';
       const file = path.join(CONTENT, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
       if (!file.startsWith(CONTENT)) { res.writeHead(403); res.end(); return; }
       fs.stat(file, (err, st) => {
         if (!err && st.isDirectory()) { res.writeHead(301, { Location: p + '/' }); res.end(); return; }
-        if (err) { res.writeHead(404); res.end('Not found'); return; }
+        if (err) {
+          // Prima volta che serve: si prende da Card Conjurer, resta sul disco e si risponde come sempre.
+          const rel = path.relative(CONTENT, file).split(path.sep).join('/');
+          (cc && !retried ? cc.ensure(rel) : Promise.resolve(false)).then(ok => {
+            if (ok) { req.retried = true; handle(req, res); } else { res.writeHead(404); res.end('Not found'); }
+          }, e => { console.warn('Card Conjurer:', e.message); res.writeHead(502); res.end('Download failed'); });
+          return;
+        }
         let type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
         // Le immagini del pacchetto Studio sono WebP anche se si chiamano .png: tipo dal contenuto.
         if (type === 'image/png' && st.size > 12) {
@@ -55,7 +66,8 @@ function startServer() {
         res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': 'no-cache' });
         fs.createReadStream(file).pipe(res);
       });
-    });
+    };
+    const server = http.createServer(handle);
     server.on('error', reject);
     server.listen(PORT, '127.0.0.1', () => resolve(server));
   });
@@ -70,25 +82,6 @@ function get(url, headers = {}) {
       resolve(res);
     }).on('error', reject);
   });
-}
-// Card Conjurer: archivio .tar.gz del commit fissato, scompattato mentre arriva (nessun file temporaneo).
-async function downloadCardConjurer(repo, commit, progress) {
-  const tmp = CONTENT + '.download';
-  fs.rmSync(tmp, { recursive: true, force: true });
-  fs.mkdirSync(tmp, { recursive: true });
-  const res = await get(`https://codeload.github.com/${repo}/tar.gz/${commit}`);
-  let bytes = 0, last = 0;
-  res.on('data', d => { bytes += d.length; const now = Date.now(); if (now - last > 250) { last = now; progress(bytes); } });
-  await new Promise((resolve, reject) => {
-    const x = tar.x({ cwd: tmp, strip: 1, filter: p => { const rel = p.split('/').slice(1).join('/'); return !skipCC(rel); } });
-    res.on('error', reject);
-    x.on('error', reject);
-    x.on('finish', resolve);
-    res.pipe(x);
-  });
-  progress(bytes);
-  fs.rmSync(CONTENT, { recursive: true, force: true });
-  fs.renameSync(tmp, CONTENT);
 }
 async function copyLocalCardConjurer(src, progress) {
   const tmp = CONTENT + '.download';
@@ -167,10 +160,10 @@ async function checkUpdates(win, manual) {
 
 // ---------- Testi dell'app (fuori da Studio: menu, avvisi, primo avvio) ----------
 const TEXTS = {
-  it: { setupTitle: 'Preparazione di Card Studio', setupText: 'Al primo avvio Card Studio scarica Card Conjurer (cornici, simboli e caratteri, circa 2 GB) dal suo archivio pubblico. Serve solo questa volta.', start: 'Scarica e avvia', downloading: 'Scarico Card Conjurer… {mb} MB', applying: 'Preparo Studio…', failed: 'Download non riuscito. Controlla la connessione e riprova.', retry: 'Riprova', quit: 'Esci',
-    updates: 'Cerca aggiornamenti…', dataFolder: 'Apri la cartella dei dati', noRepo: 'Gli aggiornamenti non sono ancora attivi.', upToDate: 'Card Studio è aggiornato.', updated: 'Studio è stato aggiornato alla versione {v}.', reload: 'Ricarica ora', later: 'Più tardi', newApp: 'È disponibile Card Studio {v}.', open: 'Apri la pagina', updateFailed: 'Non sono riuscito a cercare aggiornamenti.', redownload: 'Scarica di nuovo Card Conjurer…', redownloadAsk: 'Card Conjurer verrà scaricato di nuovo (circa 2 GB). Le carte salvate restano.', cancel: 'Annulla' },
-  en: { setupTitle: 'Setting up Card Studio', setupText: 'On first launch Card Studio downloads Card Conjurer (frames, symbols and fonts, about 2 GB) from its public archive. This is needed only once.', start: 'Download and start', downloading: 'Downloading Card Conjurer… {mb} MB', applying: 'Preparing Studio…', failed: 'Download failed. Check your connection and try again.', retry: 'Try again', quit: 'Quit',
-    updates: 'Check for updates…', dataFolder: 'Open the data folder', noRepo: 'Updates are not active yet.', upToDate: 'Card Studio is up to date.', updated: 'Studio was updated to version {v}.', reload: 'Reload now', later: 'Later', newApp: 'Card Studio {v} is available.', open: 'Open the page', updateFailed: "I couldn't check for updates.", redownload: 'Download Card Conjurer again…', redownloadAsk: 'Card Conjurer will be downloaded again (about 2 GB). Saved cards stay.', cancel: 'Cancel' },
+  it: { setupTitle: 'Preparazione di Card Studio', setupText: 'Al primo avvio Card Studio scarica Card Conjurer dal suo archivio pubblico (circa 20 MB). Le cornici arrivano la prima volta che le usi.', start: 'Scarica e avvia', downloading: 'Scarico Card Conjurer… {p}%', applying: 'Preparo Studio…', failed: 'Download non riuscito. Controlla la connessione e riprova.', retry: 'Riprova', quit: 'Esci',
+    updates: 'Cerca aggiornamenti…', dataFolder: 'Apri la cartella dei dati', noRepo: 'Gli aggiornamenti non sono ancora attivi.', upToDate: 'Card Studio è aggiornato.', updated: 'Studio è stato aggiornato alla versione {v}.', reload: 'Ricarica ora', later: 'Più tardi', newApp: 'È disponibile Card Studio {v}.', open: 'Apri la pagina', updateFailed: 'Non sono riuscito a cercare aggiornamenti.', redownload: 'Scarica di nuovo Card Conjurer…', redownloadAsk: 'Card Conjurer verrà scaricato di nuovo. Le carte salvate restano.', downloadAll: 'Scarica tutte le cornici…', downloadAllAsk: 'Scarico tutte le cornici (circa 2 GB) per usare Card Studio senza internet? Intanto puoi continuare a lavorare.', downloadAllOk: 'Scarica', downloadAllDone: 'Tutte le cornici sono sul computer.', cancel: 'Annulla' },
+  en: { setupTitle: 'Setting up Card Studio', setupText: 'On first launch Card Studio downloads Card Conjurer from its public archive (about 20 MB). Frames arrive the first time you use them.', start: 'Download and start', downloading: 'Downloading Card Conjurer… {p}%', applying: 'Preparing Studio…', failed: 'Download failed. Check your connection and try again.', retry: 'Try again', quit: 'Quit',
+    updates: 'Check for updates…', dataFolder: 'Open the data folder', noRepo: 'Updates are not active yet.', upToDate: 'Card Studio is up to date.', updated: 'Studio was updated to version {v}.', reload: 'Reload now', later: 'Later', newApp: 'Card Studio {v} is available.', open: 'Open the page', updateFailed: "I couldn't check for updates.", redownload: 'Download Card Conjurer again…', redownloadAsk: 'Card Conjurer will be downloaded again. Saved cards stay.', downloadAll: 'Download all frames…', downloadAllAsk: 'Download all frames (about 2 GB) to use Card Studio offline? You can keep working meanwhile.', downloadAllOk: 'Download', downloadAllDone: 'All frames are on your computer.', cancel: 'Cancel' },
 };
 // Lingua: quella scelta in Studio (salvata dall'app), altrimenti quella del sistema; testi mancanti in inglese.
 function lang() { const s = readState().lang; const sys = (app.getLocale() || 'en').slice(0, 2); return s || sys; }
@@ -189,12 +182,26 @@ function buildMenu() {
     { role: 'help', submenu: [
       { label: T('updates'), click: () => checkUpdates(mainWin, true) },
       { label: T('dataFolder'), click: () => shell.openPath(DATA) },
+      { label: T('downloadAll'), click: () => downloadEverything() },
       { label: T('redownload'), click: async () => {
         const r = await dialog.showMessageBox(mainWin, { message: T('redownloadAsk'), buttons: [T('start'), T('cancel')], cancelId: 1 });
-        if (r.response === 0) { const s = readState(); delete s.cc; writeState(s); app.relaunch(); app.exit(0); }
+        if (r.response === 0) { const s = readState(); delete s.cc; writeState(s); fs.rmSync(CONTENT, { recursive: true, force: true }); app.relaunch(); app.exit(0); }
       } },
     ] },
   ]));
+}
+let everything = false;
+async function downloadEverything() {
+  if (everything || !cc) return;
+  const ask = await dialog.showMessageBox(mainWin, { message: T('downloadAllAsk'), buttons: [T('downloadAllOk'), T('cancel')], cancelId: 1 });
+  if (ask.response !== 0) return;
+  everything = true;
+  const bar = v => { if (mainWin && !mainWin.isDestroyed()) mainWin.setProgressBar(v); };
+  try {
+    await cc.everything((done, total) => bar(done / total), () => !mainWin || mainWin.isDestroyed());
+    if (mainWin && !mainWin.isDestroyed()) dialog.showMessageBox(mainWin, { message: T('downloadAllDone') });
+  } catch (e) { if (mainWin && !mainWin.isDestroyed()) dialog.showMessageBox(mainWin, { type: 'warning', message: T('failed') + '\n' + e.message }); }
+  finally { everything = false; bar(-1); }
 }
 function openStudio() {
   mainWin = new BrowserWindow({ width: 1440, height: 920, minWidth: 1024, minHeight: 700, title: 'Card Studio', backgroundColor: '#ffffff', show: false,
@@ -229,10 +236,15 @@ function openSetup(manifest) {
     ipcMain.removeHandler('setup:quit'); ipcMain.handle('setup:quit', () => app.quit());
     ipcMain.removeHandler('setup:start');
     ipcMain.handle('setup:start', async () => {
-      const send = bytes => { if (!win.isDestroyed()) win.webContents.send('setup:progress', bytes); };
+      const send = (done, total) => { if (!win.isDestroyed()) win.webContents.send('setup:progress', { done, total }); };
       // Solo per le prove: CARDSTUDIO_CC_DIR=<cartella di Card Conjurer> copia da lì invece di scaricare.
       if (process.env.CARDSTUDIO_CC_DIR) await copyLocalCardConjurer(process.env.CARDSTUDIO_CC_DIR, send);
-      else await downloadCardConjurer(manifest.ccRepo, manifest.ccCommit, send);
+      else {
+        // Un'altra versione di Card Conjurer: si riparte da zero, per non mescolare i file.
+        const before = readState().cc;
+        if (before && before !== manifest.ccCommit) fs.rmSync(CONTENT, { recursive: true, force: true });
+        await cc.essentials(send);
+      }
       const s = readState(); s.cc = manifest.ccCommit; writeState(s);
       win.webContents.send('setup:applying');
       resolve(win);
@@ -262,6 +274,7 @@ app.whenReady().then(async () => {
   const pack = bestPack();
   const manifest = readManifest(pack.dir);
   const state = readState();
+  cc = cardConjurer({ content: CONTENT, repo: manifest.ccRepo, commit: manifest.ccCommit, files: JSON.parse(fs.readFileSync(path.join(pack.dir, 'cc-files.json'), 'utf8')) });
   let setupWin = null;
   if (state.cc !== manifest.ccCommit || !fs.existsSync(path.join(CONTENT, 'creator'))) setupWin = await openSetup(manifest);
   // Pacchetto cambiato (versione, posizione o data di creazione): lo strato di Studio va ricopiato.
