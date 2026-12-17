@@ -34,16 +34,16 @@ Get the installer for your system from the [latest release](https://github.com/F
 
 | System | File |
 |---|---|
-| macOS (Apple Silicon) | `Card Studio-x.y.z-arm64.dmg` |
-| macOS (Intel) | `Card Studio-x.y.z.dmg` |
-| Windows (64-bit) | `Card Studio Setup x.y.z.exe` |
-| Linux (64-bit) | `Card Studio-x.y.z.AppImage` |
+| macOS (Apple Silicon) | `Card.Studio-x.y.z-arm64.dmg` |
+| macOS (Intel) | `Card.Studio-x.y.z.dmg` |
+| Windows (64-bit) | `Card.Studio.Setup.x.y.z.exe` |
+| Linux (64-bit) | `Card.Studio-x.y.z.AppImage` |
 
 The app is not code-signed (signing certificates cost money every year), so your system will warn you the first time:
 
 - **macOS** — right-click the app → *Open*, or *System Settings → Privacy & Security → Open Anyway*.
 - **Windows** — on the blue SmartScreen window click *More info → Run anyway*.
-- **Linux** — make the file executable (`chmod +x "Card Studio-x.y.z.AppImage"`) and run it.
+- **Linux** — make the file executable (`chmod +x Card.Studio-x.y.z.AppImage`) and run it.
 
 ### First launch
 
