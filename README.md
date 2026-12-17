@@ -7,6 +7,8 @@ library, deck management and a print layout tool, in its own window instead of a
 
 [Italiano](README.it.md) · [Download](https://github.com/FlamelP/card-studio/releases/latest) · [Notice and licenses](NOTICE.md)
 
+![Card Studio: the editor with a card imported from Scryfall](docs/screenshot.jpg)
+
 > Card Studio is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards.
 > Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
 > It is free and will stay free.
@@ -107,7 +109,8 @@ apps already installed update themselves.
   [Support Kyle](https://www.paypal.me/kyleburtondonate).
 - The Card Conjurer community, who kept it alive and added frames after 2022.
 - [Scryfall](https://scryfall.com/) for card data and images.
-- Card Studio by FlamelP.
+- Card Studio by FlamelP. Card Studio is an independent project, not affiliated with Kyle Burton or the Card Conjurer
+  maintainers: please report problems here, not to them.
 
 ## License
 

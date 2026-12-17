@@ -24,8 +24,9 @@ The folder `overlay/` contains files that Card Studio adds to or changes in Card
 - `overlay/js/creator-23.js`, `overlay/js/frames/groupStandard-3.js`, `overlay/js/frames/packM15TransformTypes.js`,
   `overlay/js/frames/packPlaneswalkerBoxTopper.js`, `overlay/js/frames/versionPlaneswalker.js`,
   `overlay/js/frames/versionSaga.js` are **Card Conjurer files by Kyle Burton, with changes by FlamelP**.
-  Rights to the original code remain with Kyle Burton; they are published here with his permission
-  *(pending — see the project discussion)*. The changes by FlamelP are offered under GPL-3.0 as far as they are separable.
+  Rights to the original code remain with Kyle Burton. Card Conjurer has been publicly available on GitHub for years
+  and is widely forked; these files are shared here in the same spirit, with credit, for free and non-commercial use
+  only. The changes by FlamelP are offered under GPL-3.0 as far as they are separable from the original code.
 - `overlay/js/frames/pack*.js` and `overlay/js/frames/version*.js` files that do not exist in Card Conjurer were
   written for Card Studio following Card Conjurer's frame-pack format.
 - `overlay/img/` contains frame images (Room, Omen, Prepare, Station, split masks) collected from the community or
@@ -41,6 +42,12 @@ Magic: The Gathering, card frames, mana and set symbols, card names, card art an
 and copyrights of Wizards of the Coast LLC, a subsidiary of Hasbro, Inc. Fonts used by Card Conjurer are property of
 their respective owners. Card Studio is free and must stay free: it may not be sold, and it may not be used to make
 counterfeit cards.
+
+### Removal requests
+
+If you are a rights holder (Kyle Burton, Wizards of the Coast, a frame or font author) and want something changed,
+credited differently or removed, please [open an issue](https://github.com/FlamelP/card-studio/issues). It will be handled
+promptly and without argument.
 
 ### Third-party software in the desktop app
 

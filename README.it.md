@@ -7,6 +7,8 @@ semplice, una libreria di carte, la gestione dei mazzi e la stampa, in una fines
 
 [English](README.md) · [Download](https://github.com/FlamelP/card-studio/releases/latest) · [Avvisi e licenze](NOTICE.md)
 
+![Card Studio: l'editor con una carta importata da Scryfall](docs/screenshot.jpg)
+
 > Card Studio è Fan Content non ufficiale permesso dalla Fan Content Policy. Non approvato né sostenuto da Wizards.
 > Parti dei materiali usati sono proprietà di Wizards of the Coast. ©Wizards of the Coast LLC.
 > È gratuito e resterà gratuito.
@@ -59,6 +61,15 @@ C'è anche *Aiuto → Cerca aggiornamenti*.
 
 Se usavi Studio nel browser: lì *Le mie carte → Scarica backup*, poi nell'app *Le mie carte → Carica backup*.
 Il backup contiene carte, espansioni e mazzi.
+
+## Riconoscimenti
+
+- **Card Conjurer** di Kyle Burton: il motore, le cornici e l'idea da cui nasce tutto.
+  [Sostieni Kyle](https://www.paypal.me/kyleburtondonate).
+- La community di Card Conjurer, che l'ha tenuto vivo e ha aggiunto cornici dopo il 2022.
+- [Scryfall](https://scryfall.com/) per i dati e le immagini delle carte.
+- Card Studio è di FlamelP. È un progetto indipendente, non legato a Kyle Burton né a chi mantiene Card Conjurer:
+  i problemi vanno segnalati qui, non a loro.
 
 ## Licenza
 
