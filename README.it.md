@@ -33,16 +33,16 @@ Scarica l'installer per il tuo sistema dall'[ultima release](https://github.com/
 
 | Sistema | File |
 |---|---|
-| macOS (Apple Silicon) | `Card.Studio-x.y.z-arm64.dmg` |
-| macOS (Intel) | `Card.Studio-x.y.z.dmg` |
-| Windows (64 bit) | `Card.Studio.Setup.x.y.z.exe` |
-| Linux (64 bit) | `Card.Studio-x.y.z.AppImage` |
+| macOS (Apple Silicon) | [Card.Studio-0.1.1-arm64.dmg](https://github.com/FlamelP/card-studio/releases/download/v0.1.1/Card.Studio-0.1.1-arm64.dmg) |
+| macOS (Intel) | [Card.Studio-0.1.1.dmg](https://github.com/FlamelP/card-studio/releases/download/v0.1.1/Card.Studio-0.1.1.dmg) |
+| Windows (64 bit) | [Card.Studio.Setup.0.1.1.exe](https://github.com/FlamelP/card-studio/releases/download/v0.1.1/Card.Studio.Setup.0.1.1.exe) |
+| Linux (64 bit) | [Card.Studio-0.1.1.AppImage](https://github.com/FlamelP/card-studio/releases/download/v0.1.1/Card.Studio-0.1.1.AppImage) |
 
 L'app non è firmata (i certificati costano ogni anno), quindi la prima volta il sistema avvisa:
 
 - **macOS** — clic destro sull'app → *Apri*, oppure *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*.
 - **Windows** — nella finestra blu di SmartScreen: *Ulteriori informazioni → Esegui comunque*.
-- **Linux** — rendi il file eseguibile (`chmod +x Card.Studio-x.y.z.AppImage`) e avvialo.
+- **Linux** — rendi il file eseguibile (`chmod +x Card.Studio-0.1.1.AppImage`) e avvialo.
 
 ### Primo avvio
 
